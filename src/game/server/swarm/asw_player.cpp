@@ -271,6 +271,7 @@ BEGIN_DATADESC( CASW_Player )
 	DEFINE_FIELD( m_iMapVoted, FIELD_INTEGER ),
 	DEFINE_FIELD( m_fLastControlledMarineTime, FIELD_TIME ),
 	DEFINE_FIELD( m_vecCrosshairTracePos, FIELD_VECTOR ),
+	DEFINE_FIELD( m_flMovementAxisYaw, FIELD_FLOAT ),
 	DEFINE_ARRAY( m_iScreenWidthHeight, FIELD_SHORT, 2 ),
 	DEFINE_ARRAY( m_iMouseXY, FIELD_SHORT, 2 ),
 	DEFINE_FIELD( m_angMarineAutoAimFromClient, FIELD_VECTOR ),
@@ -1424,6 +1425,26 @@ bool CASW_Player::ClientCommand( const CCommand &args )
 	if ( FStrEq( pcmd, "cl_leaderboard_ready" ) )
 	{
 		// ignore if received at any time outside of debriefing
+		return true;
+	}
+
+	if ( FStrEq( pcmd, "rotatecameraleft" ) )
+	{
+		if ( ASWGameRules() && ASWGameRules()->ShouldAllowCameraRotation() )
+		{
+			RotateCameraYaw( 1 );
+		}
+
+		return true;
+	}
+
+	if ( FStrEq( pcmd, "rotatecameraright" ) )
+	{
+		if ( ASWGameRules() && ASWGameRules()->ShouldAllowCameraRotation() )
+		{
+			RotateCameraYaw( -1 );
+		}
+
 		return true;
 	}
 

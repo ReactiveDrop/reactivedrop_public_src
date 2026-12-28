@@ -173,46 +173,61 @@ float CASWInput::ASW_GetCameraYaw( const float *pfDeathCamInterp /*= NULL*/ )
 		return pPlayer->EyeAngles().y;
 	}
 
-	if ( pPlayer && asw_cam_marine_yaw.GetFloat() != pPlayer->m_flMovementAxisYaw )
+	if ( pPlayer )
 	{
-		g_bSendDesiredYaw = false;
-		rd_cam_marine_yaw_desired.SetValue( pPlayer->m_flMovementAxisYaw );
-		g_bSendDesiredYaw = true;
+		float flDesiredYaw = pPlayer->m_flMovementAxisYaw;
+		float flCurrentYaw = asw_cam_marine_yaw.GetFloat();
 
-		if ( !m_fCamYawRotStartTime )
-			m_fCamYawRotStartTime = gpGlobals->realtime;
-
-		float fCamYawRotEndTime = m_fCamYawRotStartTime + rd_cam_marine_yaw_rate.GetFloat();
-
-		if ( gpGlobals->realtime >= fCamYawRotEndTime )
+		if ( m_fCamYawRotStartTime != 0.0f || flCurrentYaw != flDesiredYaw )
 		{
-			// finish rotation
-			asw_cam_marine_yaw.SetValue( pPlayer->m_flMovementAxisYaw );
-			m_fCamYawRotStartTime = 0.0f;
-		}
-		else
-		{
-			// a value from 0 to 1
-			float fRotProgress = ( gpGlobals->realtime - m_fCamYawRotStartTime ) / ( fCamYawRotEndTime - m_fCamYawRotStartTime );
-			float fTotalDegreesToChange = 0.0f;
-
-			// handle special situations for 0 and 360 angles
-			if ( asw_cam_marine_yaw.GetFloat() == 270.0f && pPlayer->m_flMovementAxisYaw == 0.0f )
+			if ( rd_cam_marine_yaw_desired.GetFloat() != flDesiredYaw )
 			{
-				fTotalDegreesToChange = 90.0f;
+				g_bSendDesiredYaw = false;
+				rd_cam_marine_yaw_desired.SetValue( flDesiredYaw );
+				g_bSendDesiredYaw = true;
 			}
-			else if ( asw_cam_marine_yaw.GetFloat() == 0.0f && pPlayer->m_flMovementAxisYaw == 270.0f )
+
+			float flRate = rd_cam_marine_yaw_rate.GetFloat();
+
+			if ( m_fCamYawRotStartTime == 0.0f )
 			{
-				fTotalDegreesToChange = -90.0f;
+				m_flCamYawRotStartYaw = flCurrentYaw;
+				m_flCamYawRotTargetYaw = flDesiredYaw;
+				m_fCamYawRotStartTime = gpGlobals->realtime;
+			}
+			else if ( m_flCamYawRotTargetYaw != flDesiredYaw )
+			{
+				// Rebase smoothly from the current interpolated visual yaw when target changes mid-rotation.
+				float flVisualYaw = flCurrentYaw;
+				if ( flRate > 0.0f )
+				{
+					float flProgress = clamp( ( gpGlobals->realtime - m_fCamYawRotStartTime ) / flRate, 0.0f, 1.0f );
+					flVisualYaw = AngleNormalizePositive( m_flCamYawRotStartYaw + AngleDiff( m_flCamYawRotTargetYaw, m_flCamYawRotStartYaw ) * flProgress );
+				}
+				m_flCamYawRotStartYaw = flVisualYaw;
+				m_flCamYawRotTargetYaw = flDesiredYaw;
+				m_fCamYawRotStartTime = gpGlobals->realtime;
+			}
+
+			float fCamYawRotEndTime = m_fCamYawRotStartTime + flRate;
+
+			if ( flRate <= 0.0f || gpGlobals->realtime >= fCamYawRotEndTime )
+			{
+				// finish rotation
+				asw_cam_marine_yaw.SetValue( flDesiredYaw );
+				m_fCamYawRotStartTime = 0.0f;
+				m_flCamYawRotStartYaw = flDesiredYaw;
+				m_flCamYawRotTargetYaw = flDesiredYaw;
 			}
 			else
 			{
-				fTotalDegreesToChange = pPlayer->m_flMovementAxisYaw - asw_cam_marine_yaw.GetFloat();
+				// a value from 0 to 1
+				float fRotProgress = clamp( ( gpGlobals->realtime - m_fCamYawRotStartTime ) / flRate, 0.0f, 1.0f );
+				float fTotalDegreesToChange = AngleDiff( m_flCamYawRotTargetYaw, m_flCamYawRotStartYaw );
+				float fNewYaw = AngleNormalizePositive( m_flCamYawRotStartYaw + fTotalDegreesToChange * fRotProgress );
+
+				return fNewYaw;
 			}
-
-			float fNewYaw = asw_cam_marine_yaw.GetFloat() + fTotalDegreesToChange * fRotProgress;
-
-			return fNewYaw;
 		}
 	}
 
@@ -599,6 +614,10 @@ void CASWInput::Init_Camera( void )
 
 		m_fShiftFraction = 1.0f;
 		m_bCameraFixed = false;
+		m_fCamYawRotStartTime = 0.0f;
+		m_flCamYawRotStartYaw = asw_cam_marine_yaw.GetFloat();
+		m_flCamYawRotTargetYaw = asw_cam_marine_yaw.GetFloat();
+		m_nPendingCameraRotateSteps[i] = 0;
 	}
 }
 

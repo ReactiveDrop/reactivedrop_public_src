@@ -498,43 +498,6 @@ void ASW_DropExtraf()
 }
 ConCommand ASW_DropExtra( "ASW_DropExtra", ASW_DropExtraf, "Makes your marine drop his current extra item", 0 );
 
-void RotateCameraLeft()
-{
-	if ( !ASWGameRules() || !ASWGameRules()->ShouldAllowCameraRotation() )
-		return;
-
-	CASW_Player *pPlayer = ToASW_Player( UTIL_GetCommandClient() );
-	if ( pPlayer )
-	{
-		int yaw = pPlayer->m_flMovementAxisYaw;
-		yaw += 90;
-		if ( yaw == 360 )
-			yaw = 0;
-
-		pPlayer->m_flMovementAxisYaw = yaw;
-	}
-}
-
-void RotateCameraRight()
-{
-	if ( !ASWGameRules() || !ASWGameRules()->ShouldAllowCameraRotation() )
-		return;
-
-	CASW_Player *pPlayer = ToASW_Player( UTIL_GetCommandClient() );
-	if ( pPlayer )
-	{
-		int yaw = pPlayer->m_flMovementAxisYaw;
-		yaw -= 90;
-		if ( yaw == -90 )
-			yaw = 270;
-
-		pPlayer->m_flMovementAxisYaw = yaw;
-	}
-}
-
-static ConCommand rotatecameraleft("rotatecameraleft", RotateCameraLeft, "Rotates marine camera by 90 degrees", 0);
-static ConCommand rotatecameraright("rotatecameraright", RotateCameraRight, "Rotates marine camera by -90 degrees", 0);
-
 CON_COMMAND_F( rotatecameraexact, "Rotates marine camera to exact yaw angle", FCVAR_CHEAT )
 {
 	// Don't check ShouldAllowCameraRotation because this is a cheat

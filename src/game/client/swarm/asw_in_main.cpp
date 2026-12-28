@@ -3,6 +3,7 @@
 #include "iasw_client_vehicle.h" // asw
 #include "iasw_client_aim_target.h" // asw
 #include "c_asw_player.h" // asw
+#include "asw_gamerules.h"
 #include "c_asw_marine.h" // asw
 #include "c_asw_marine_resource.h" // asw
 #include "c_asw_game_resource.h" // asw
@@ -541,6 +542,19 @@ void CASWInput::CreateMove( int sequence_number, float input_sample_frametime, b
 	// Set button and flag bits
 	cmd->buttons = GetButtonBits( true );
 
+	if ( m_nPendingCameraRotateSteps[ nSlot ] != 0 )
+	{
+		int nSteps = ( ( m_nPendingCameraRotateSteps[ nSlot ] % 4 ) + 4 ) % 4;
+		if ( nSteps == 1 )
+			cmd->buttons |= IN_ROTATE_CAMERA_LEFT;
+		else if ( nSteps == 2 )
+			cmd->buttons |= IN_ROTATE_CAMERA_LEFT | IN_ROTATE_CAMERA_RIGHT;
+		else if ( nSteps == 3 )
+			cmd->buttons |= IN_ROTATE_CAMERA_RIGHT;
+
+		m_nPendingCameraRotateSteps[ nSlot ] = 0;
+	}
+
 	// Using joystick?
 	if ( in_joystick.GetInt() )
 	{
@@ -738,9 +752,57 @@ static ConCommand endselectmarine8("-selectmarine8", IN_SelectMarine8Up);
 static ConCommand startholdorder("+holdorder", IN_HoldOrderDown);
 static ConCommand endholdorder("-holdorder", IN_HoldOrderUp);
 
+static void IN_RotateCameraLeft_f( void )
+{
+	if ( ASWInput() )
+	{
+		ASWInput()->QueueCameraRotate( 1 );
+	}
+}
+
+static void IN_RotateCameraRight_f( void )
+{
+	if ( ASWInput() )
+	{
+		ASWInput()->QueueCameraRotate( -1 );
+	}
+}
+
+static ConCommand rotatecameraleft( "rotatecameraleft", IN_RotateCameraLeft_f, "Rotates marine camera by 90 degrees", 0 );
+static ConCommand rotatecameraright( "rotatecameraright", IN_RotateCameraRight_f, "Rotates marine camera by -90 degrees", 0 );
+
+void CASWInput::QueueCameraRotate( int nQuarterTurns )
+{
+	if ( !engine || !engine->IsInGame() || engine->IsPlayingDemo() )
+		return;
+
+	if ( !ASWGameRules() || !ASWGameRules()->ShouldAllowCameraRotation() )
+		return;
+
+	int nSlot = GET_ACTIVE_SPLITSCREEN_SLOT();
+	if ( nSlot >= 0 && nSlot < MAX_SPLITSCREEN_PLAYERS )
+	{
+		m_nPendingCameraRotateSteps[ nSlot ] += nQuarterTurns;
+	}
+}
+
+void CASWInput::LevelInit( void )
+{
+	CInput::LevelInit();
+	m_fCamYawRotStartTime = 0.0f;
+	V_memset( m_nPendingCameraRotateSteps, 0, sizeof( m_nPendingCameraRotateSteps ) );
+}
+
+void CASWInput::ClearStates( void )
+{
+	CInput::ClearStates();
+	V_memset( m_nPendingCameraRotateSteps, 0, sizeof( m_nPendingCameraRotateSteps ) );
+}
+
 void CASWInput::Init_All( void )
 {
 	CInput::Init_All();
+	V_memset( m_nPendingCameraRotateSteps, 0, sizeof( m_nPendingCameraRotateSteps ) );
 	m_iOrderingMarine = 0;
 
 	if ( IsX360() || ( SteamUtils() && SteamUtils()->IsSteamInBigPictureMode() ) )

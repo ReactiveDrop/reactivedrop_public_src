@@ -188,6 +188,9 @@ public:
 
 	//! reactivedrop: see asw_player.h for description
 	CNetworkVar( float, m_flMovementAxisYaw );
+	void RotateCameraYaw( int nQuarterTurns );
+	float GetPredictedMovementAxisYaw( const CUserCmd *ucmd ) const;
+	void HandleCameraRotation( const CUserCmd *ucmd );
 
 	// the HUD fills in these arrays based on the use entities above
 	EHANDLE UseIconTarget[3];

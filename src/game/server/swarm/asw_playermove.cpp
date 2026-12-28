@@ -165,6 +165,8 @@ void CASW_PlayerMove::RunCommand( CBasePlayer *player, CUserCmd *ucmd, IMoveHelp
 	player->UpdateButtonState( ucmd->buttons );
 	VPROF_SCOPE_END();
 
+	pASWPlayer->HandleCameraRotation( ucmd );
+
 	//CheckMovingGround( player, TICK_INTERVAL ); Mad Orange. This is unused and only wastes resources
 
 	g_pMoveData->m_vecOldAngles = player->pl.v_angle;

@@ -827,8 +827,11 @@ m_flTimeSinceLastTurn( 0.0f ),
 //m_MouseOverGlowObject( NULL, Vector( 1.0f, 0.5f, 0.0f ), 0.5f, true, true ),
 m_HighLightGlowObject( NULL, Vector( 0.4f, 0.7f, 0.9f ), 0.8f, true, true ),
 m_UseGlowObject( NULL, Vector( 0.4f, 0.7f, 0.9f ), 0.8f, true, true ),
-m_fCamYawRotStartTime(0.0f)
+m_fCamYawRotStartTime( 0.0f ),
+m_flCamYawRotStartYaw( 90.0f ),
+m_flCamYawRotTargetYaw( 90.0f )
 {
+	V_memset( m_nPendingCameraRotateSteps, 0, sizeof( m_nPendingCameraRotateSteps ) );
 	m_fJoypadPitch = 0;
 	m_fJoypadYaw = 0;
 	m_fJoypadFacingYaw = 0;
