@@ -176,6 +176,9 @@ public:
 	*/
 	CNetworkVar( float, m_flMovementAxisYaw );
 	bool m_bUseCharacterDirectionForMovement;
+	void RotateCameraYaw( int nQuarterTurns );
+	float GetPredictedMovementAxisYaw( const CUserCmd *ucmd ) const;
+	void HandleCameraRotation( const CUserCmd *ucmd );
 
 	// looking at an info panel
 	void ShowInfoMessage(CASW_Info_Message* pMessage);

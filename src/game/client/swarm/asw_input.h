@@ -110,7 +110,10 @@ public:
 	virtual void ExtraMouseSample( float frametime, bool active );
 	virtual void CreateMove ( int sequence_number, float input_sample_frametime, bool active );
 	virtual void Init_All( void );
+	virtual void LevelInit( void );
+	virtual void ClearStates( void );
 	virtual int	 GetButtonBits( bool bResetState );
+	void QueueCameraRotate( int nQuarterTurns );
 
 	// This is the world position of our crosshair.  It is usually raised from the floor to match the marine's gun height.
 	//  If the marine is auto-aiming up/down, this position will be raised/lowered.
@@ -160,6 +163,9 @@ private:
 	// it is used for camera Yaw animated changing. If the value is 0.0 then
 	// there is no yaw animation running currently
 	float		m_fCamYawRotStartTime;
+	float		m_flCamYawRotStartYaw;
+	float		m_flCamYawRotTargetYaw;
+	int			m_nPendingCameraRotateSteps[ MAX_SPLITSCREEN_PLAYERS ];
 
 	void CalculateCameraShift( C_ASW_Player *pPlayer, float flDeltaX, float flDeltaY, float &flShiftX, float &flShiftY );
 	void SmoothCamera( C_ASW_Player *pPlayer, Vector &vecCameraLocation );

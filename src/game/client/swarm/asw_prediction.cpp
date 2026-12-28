@@ -256,6 +256,8 @@ void CASW_Prediction::RunCommand( C_BasePlayer *player, CUserCmd *ucmd, IMoveHel
 	// Get button states
 	player->UpdateButtonState( ucmd->buttons );
 
+	pASWPlayer->HandleCameraRotation( ucmd );
+
 	// TODO
 	//	CheckMovingGround( player, ucmd->frametime );
 

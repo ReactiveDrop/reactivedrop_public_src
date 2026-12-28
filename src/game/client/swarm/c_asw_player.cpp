@@ -279,6 +279,7 @@ BEGIN_PREDICTION_DATA( C_ASW_Player )
 	DEFINE_PRED_FIELD( m_hHighlightEntity, FIELD_EHANDLE, FTYPEDESC_NOERRORCHECK ),
 	DEFINE_PRED_FIELD( m_flUseKeyDownTime, FIELD_FLOAT, FTYPEDESC_NOERRORCHECK ),
 	DEFINE_PRED_FIELD( m_hUseKeyDownEnt, FIELD_EHANDLE, FTYPEDESC_NOERRORCHECK ),
+	DEFINE_PRED_FIELD( m_flMovementAxisYaw, FIELD_FLOAT, FTYPEDESC_INSENDTABLE ),
 	DEFINE_PRED_FIELD( m_angMarineAutoAimFromClient, FIELD_VECTOR, FTYPEDESC_NOERRORCHECK ),
 	DEFINE_PRED_ARRAY( m_iScreenWidthHeight, FIELD_SHORT, 2, FTYPEDESC_INSENDTABLE ),
 	DEFINE_PRED_ARRAY( m_iMouseXY, FIELD_SHORT, 2, FTYPEDESC_INSENDTABLE ),
@@ -1782,7 +1783,7 @@ void C_ASW_Player::AvoidMarines( CUserCmd *pCmd )
 
 	Vector currentdir;
 	Vector rightdir;
-	AngleVectors( QAngle( 0, GetASWControls() == ASWC_TOPDOWN ? m_flMovementAxisYaw : pCmd->viewangles.y, 0 ), &currentdir, &rightdir, NULL );
+	AngleVectors( QAngle( 0, GetASWControls() == ASWC_TOPDOWN ? GetPredictedMovementAxisYaw( pCmd ) : pCmd->viewangles.y, 0 ), &currentdir, &rightdir, NULL );
 
 	Vector vDirection = vecSeparationVelocity;
 	VectorNormalize( vDirection );
@@ -1898,7 +1899,7 @@ void C_ASW_Player::MarineStopMoveIfBlocked( float flFrameTime, CUserCmd *pCmd, C
 	vAngles.x = 0;
 
 	if ( GetASWControls() == ASWC_TOPDOWN )
-		AngleVectors( QAngle( 0, m_flMovementAxisYaw, 0 ), &currentdir, &rightdir, NULL );
+		AngleVectors( QAngle( 0, GetPredictedMovementAxisYaw( pCmd ), 0 ), &currentdir, &rightdir, NULL );
 	else
 		AngleVectors( vAngles, &currentdir, &rightdir, NULL );
 
@@ -2202,7 +2203,7 @@ void C_ASW_Player::MarinePerformClientSideObstacleAvoidance( float flFrameTime, 
 
 	if ( GetASWControls() == ASWC_TOPDOWN )
 	{
-		AngleVectors( QAngle( 0, m_flMovementAxisYaw, 0 ), &currentdir, &rightdir, NULL );
+		AngleVectors( QAngle( 0, GetPredictedMovementAxisYaw( pCmd ), 0 ), &currentdir, &rightdir, NULL );
 	}
 	else
 	{

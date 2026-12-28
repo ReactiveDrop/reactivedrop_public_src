@@ -41,8 +41,10 @@
 
 
 #ifdef INFESTED_DLL
-#define IN_MELEE_LOCK	(1 << 26)
-#define IN_MELEE_CONTACT	(1 << 27)
+#define IN_MELEE_LOCK			(1 << 26)
+#define IN_MELEE_CONTACT		(1 << 27)
+#define IN_ROTATE_CAMERA_LEFT	(1 << 28)
+#define IN_ROTATE_CAMERA_RIGHT	(1 << 29)
 #endif
 
 #endif // IN_BUTTONS_H

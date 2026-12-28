@@ -144,6 +144,62 @@ static void ASWControlsChanged( IConVar *var, const char *pOldValue, float flOld
 
 extern void DiffPrint( bool bServer, int nCommandNumber, char const *fmt, ... );
 
+static float ComputeRotatedMovementAxisYaw( float flCurrentYaw, int nQuarterTurns )
+{
+	int nSteps = ( ( nQuarterTurns % 4 ) + 4 ) % 4;
+	if ( nSteps == 0 )
+		return flCurrentYaw;
+
+	int yaw = ( int )flCurrentYaw;
+	yaw += nSteps * 90;
+	yaw = ( ( yaw % 360 ) + 360 ) % 360;
+	return ( float )yaw;
+}
+
+void CASW_Player::RotateCameraYaw( int nQuarterTurns )
+{
+	float flNewYaw = ComputeRotatedMovementAxisYaw( m_flMovementAxisYaw, nQuarterTurns );
+	if ( flNewYaw != m_flMovementAxisYaw )
+	{
+		m_flMovementAxisYaw = flNewYaw;
+	}
+}
+
+float CASW_Player::GetPredictedMovementAxisYaw( const CUserCmd *ucmd ) const
+{
+	if ( !ucmd || !ASWGameRules() || !ASWGameRules()->ShouldAllowCameraRotation() )
+		return m_flMovementAxisYaw;
+
+	const int nRotateBits = ucmd->buttons & ( IN_ROTATE_CAMERA_LEFT | IN_ROTATE_CAMERA_RIGHT );
+	if ( nRotateBits == 0 )
+		return m_flMovementAxisYaw;
+
+	int nQuarterTurns = 0;
+	if ( nRotateBits == ( IN_ROTATE_CAMERA_LEFT | IN_ROTATE_CAMERA_RIGHT ) )
+		nQuarterTurns = 2;
+	else if ( nRotateBits & IN_ROTATE_CAMERA_LEFT )
+		nQuarterTurns = 1;
+	else if ( nRotateBits & IN_ROTATE_CAMERA_RIGHT )
+		nQuarterTurns = -1;
+
+	return ComputeRotatedMovementAxisYaw( m_flMovementAxisYaw, nQuarterTurns );
+}
+
+void CASW_Player::HandleCameraRotation( const CUserCmd *ucmd )
+{
+	if ( !ucmd )
+		return;
+
+	if ( ( ucmd->buttons & ( IN_ROTATE_CAMERA_LEFT | IN_ROTATE_CAMERA_RIGHT ) ) == 0 )
+		return;
+
+	float flNewYaw = GetPredictedMovementAxisYaw( ucmd );
+	if ( flNewYaw != m_flMovementAxisYaw )
+	{
+		m_flMovementAxisYaw = flNewYaw;
+	}
+}
+
 void CASW_Player::DriveNPCMovement( CUserCmd *ucmd, IMoveHelper *moveHelper )
 {
 	CASW_Inhabitable_NPC *pNPC = GetNPC();
